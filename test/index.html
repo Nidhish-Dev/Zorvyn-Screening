@@ -394,7 +394,7 @@
   </div>
 
   <script>
-    const API_BASE = window.API_BASE || 'https://zorvyn-screening-ten.vercel.app/api';
+    const API_BASE = window.API_BASE || 'http://localhost:3000/api';
     const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 
     let token = localStorage.getItem('token');
@@ -574,10 +574,9 @@
 
       const titles = { overview: ['Overview', 'Financial summary and insights'], records: ['Transactions', 'Filter and review entries'], users: ['Team', 'Roles and access'] };
       const t = document.getElementById('page-title');
-      const st = document.getElementById('page-subtitle');
-      if (t && st && titles[name]) {
+      if (t && titles[name]) {
         t.textContent = titles[name][0];
-        st.textContent = titles[name][1];
+        t.nextElementSibling.textContent = titles[name][1];
       }
 
       if (name === 'records' && canSeeRecords()) loadRecords();
@@ -943,8 +942,8 @@
       }
       currentUser = {
         id: payload.id,
-        email: payload.email || '',
-        name: payload.name || (payload.email ? payload.email.split('@')[0] : 'User'),
+        email: payload.email,
+        name: payload.name,
         role: payload.role
       };
       document.getElementById('auth-section').classList.add('hidden');
