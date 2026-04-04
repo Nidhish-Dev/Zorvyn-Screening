@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zorvyn • Finance Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['DM Sans', 'system-ui', 'sans-serif'] },
+          colors: {
+            brand: { 50: '#f0fdfa', 500: '#14b8a6', 600: '#0d9488', 700: '#0f766e' }
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'DM Sans', system-ui, sans-serif; }
+    .shadow-soft { box-shadow: 0 1px 3px rgb(15 23 42 / 0.06), 0 12px 32px -8px rgb(15 23 42 / 0.08); }
+    .nav-active { background: linear-gradient(135deg, #f0fdfa 0%, #ecfeff 100%); color: #0d9488; border-color: #99f6e4; }
+    input:focus, select:focus, textarea:focus { outline: none; ring: 2px; box-shadow: 0 0 0 3px rgb(20 184 166 / 0.25); }
+    .bar-fill { transition: width 0.4s ease; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen antialiased">
+
+  <!-- Auth -->
+  <div id="auth-section" class="min-h-screen flex flex-col">
+    <header class="border-b border-slate-200/80 bg-white/90 backdrop-blur-sm">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-500 to-cyan-600 flex items-center justify-center text-white shadow-lg shadow-teal-500/25">
+            <i class="fa-solid fa-chart-pie text-lg"></i>
+          </div>
+          <span class="text-xl font-bold tracking-tight text-slate-900">Zorvyn</span>
+        </div>
+        <p class="text-sm text-slate-500 hidden sm:block">Secure financial workspace</p>
+      </div>
+    </header>
+    <main class="flex-1 flex items-center justify-center p-6">
+      <div class="w-full max-w-md">
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-soft p-8 sm:p-10">
+          <div class="flex rounded-xl bg-slate-100 p-1 mb-8">
+            <button type="button" id="tab-login" onclick="setAuthTab('login')" class="flex-1 py-2.5 text-sm font-semibold rounded-lg transition-all nav-active">Sign in</button>
+            <button type="button" id="tab-register" onclick="setAuthTab('register')" class="flex-1 py-2.5 text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition-all">Create account</button>
+          </div>
+
+          <div id="auth-login-fields">
+            <h1 class="text-2xl font-bold text-slate-900 mb-1">Welcome back</h1>
+            <p class="text-slate-500 text-sm mb-6">Use your credentials to continue.</p>
+            <div class="space-y-4">
+              <div>
+                <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 mb-1.5">Email</label>
+                <input id="email" type="email" autocomplete="email" placeholder="you@company.com" class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-slate-900 placeholder:text-slate-400">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 mb-1.5">Password</label>
+                <input id="password" type="password" autocomplete="current-password" placeholder="••••••••" class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-slate-900">
+              </div>
+              <button type="button" onclick="login()" id="login-btn" class="w-full mt-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold py-3.5 shadow-lg shadow-teal-600/20 transition-colors flex items-center justify-center gap-2">
+                <span id="login-btn-text">Sign in</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="auth-register-fields" class="hidden">
+            <h1 class="text-2xl font-bold text-slate-900 mb-1">Create account</h1>
+            <p class="text-slate-500 text-sm mb-6">Register with name, email, and role.</p>
+            <div class="space-y-4">
+              <div>
+                <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 mb-1.5">Full name</label>
+                <input id="name" type="text" autocomplete="name" placeholder="Jane Doe" class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-slate-900">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 mb-1.5">Email</label>
+                <input id="reg-email" type="email" autocomplete="email" placeholder="you@company.com" class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-slate-900">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 mb-1.5">Password</label>
+                <input id="reg-password" type="password" autocomplete="new-password" placeholder="Min. 6 characters" class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-slate-900">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 mb-1.5">Role</label>
+                <select id="register-role" class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-slate-900">
+                  <option value="viewer">Viewer — dashboard only</option>
+                  <option value="analyst">Analyst — dashboard + records</option>
+                  <option value="admin">Admin — full access</option>
+                </select>
+              </div>
+              <button type="button" onclick="register()" id="register-btn" class="w-full mt-2 rounded-xl border-2 border-slate-200 hover:border-teal-300 hover:bg-teal-50 text-slate-800 font-semibold py-3.5 transition-colors">
+                Create account
+              </button>
+            </div>
+          </div>
+
+          <p class="text-center text-xs text-slate-400 mt-8 leading-relaxed">
+            Demo: admin@example.com / 123456 · API: set <code class="bg-slate-100 px-1 rounded">window.API_BASE</code> if needed
+          </p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- App shell -->
+  <div id="main-app" class="hidden min-h-screen flex">
+    <aside class="hidden lg:flex w-64 flex-col border-r border-slate-200 bg-white shrink-0">
+      <div class="p-6 border-b border-slate-100">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-teal-500 to-cyan-600 flex items-center justify-center text-white text-sm">
+            <i class="fa-solid fa-chart-pie"></i>
+          </div>
+          <span class="font-bold text-slate-900">Zorvyn</span>
+        </div>
+      </div>
+      <nav class="p-3 flex-1 space-y-1">
+        <button type="button" onclick="goView('overview')" data-view="overview" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left text-sm font-medium text-slate-600 border border-transparent hover:bg-slate-50">
+          <i class="fa-solid fa-gauge-high w-5 text-center text-slate-400"></i> Overview
+        </button>
+        <button type="button" onclick="goView('records')" id="nav-records" class="nav-item hidden w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left text-sm font-medium text-slate-600 border border-transparent hover:bg-slate-50">
+          <i class="fa-solid fa-receipt w-5 text-center text-slate-400"></i> Transactions
+        </button>
+        <button type="button" onclick="goView('users')" id="nav-users" class="nav-item hidden w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left text-sm font-medium text-slate-600 border border-transparent hover:bg-slate-50">
+          <i class="fa-solid fa-users w-5 text-center text-slate-400"></i> Team
+        </button>
+      </nav>
+      <div class="p-4 border-t border-slate-100 text-xs text-slate-400">v1 · White theme</div>
+    </aside>
+
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-md">
+        <div class="px-4 sm:px-6 py-4 flex items-center justify-between gap-4">
+          <div class="flex items-center gap-3 lg:hidden">
+            <button type="button" onclick="toggleMobileNav()" class="p-2 rounded-lg border border-slate-200 text-slate-600"><i class="fa-solid fa-bars"></i></button>
+            <span class="font-bold text-slate-900">Zorvyn</span>
+          </div>
+          <div class="hidden lg:block">
+            <h2 id="page-title" class="text-lg font-bold text-slate-900">Overview</h2>
+            <p id="page-subtitle" class="text-sm text-slate-500">Financial summary and insights</p>
+          </div>
+          <div class="flex items-center gap-3 sm:gap-4 ml-auto">
+            <div id="user-info" class="hidden sm:flex items-center gap-3 text-right">
+              <div>
+                <p id="user-name" class="text-sm font-semibold text-slate-900 leading-tight"></p>
+                <p id="user-role" class="text-xs font-medium text-teal-600 uppercase tracking-wide"></p>
+              </div>
+              <div class="w-10 h-10 rounded-full bg-gradient-to-br from-teal-100 to-cyan-100 border border-teal-200 flex items-center justify-center text-teal-700 font-bold text-sm" id="user-avatar">?</div>
+            </div>
+            <button type="button" onclick="logout()" class="text-sm font-medium text-slate-600 hover:text-red-600 px-3 py-2 rounded-lg hover:bg-red-50 transition-colors">
+              <i class="fa-solid fa-arrow-right-from-bracket sm:mr-2"></i><span class="hidden sm:inline">Logout</span>
+            </button>
+          </div>
+        </div>
+        <div id="mobile-nav" class="lg:hidden hidden border-t border-slate-100 bg-white px-4 py-3 space-y-1">
+          <button type="button" onclick="goView('overview'); toggleMobileNav()" class="block w-full text-left py-2 px-3 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50">Overview</button>
+          <button type="button" onclick="goView('records'); toggleMobileNav()" id="mnav-records" class="hidden block w-full text-left py-2 px-3 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50">Transactions</button>
+          <button type="button" onclick="goView('users'); toggleMobileNav()" id="mnav-users" class="hidden block w-full text-left py-2 px-3 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50">Team</button>
+        </div>
+      </header>
+
+      <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+
+        <!-- Overview -->
+        <section id="view-overview" class="view-panel space-y-8">
+          <div class="lg:hidden mb-2">
+            <h2 class="text-lg font-bold text-slate-900">Overview</h2>
+            <p class="text-sm text-slate-500">Summary and trends</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-soft">
+              <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Total income</p>
+              <p id="total-income" class="text-3xl font-bold text-emerald-600 mt-2 tabular-nums">$0</p>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-soft">
+              <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Total expenses</p>
+              <p id="total-expenses" class="text-3xl font-bold text-rose-600 mt-2 tabular-nums">$0</p>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-soft">
+              <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Net balance</p>
+              <p id="net-balance" class="text-3xl font-bold text-slate-900 mt-2 tabular-nums">$0</p>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-soft">
+              <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Records</p>
+              <p id="record-count" class="text-3xl font-bold text-slate-900 mt-2 tabular-nums">0</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+            <div class="xl:col-span-2 bg-white rounded-2xl border border-slate-200/80 shadow-soft p-6">
+              <div class="flex items-center justify-between mb-6">
+                <h3 class="font-bold text-slate-900">Recent activity</h3>
+                <button type="button" onclick="loadDashboard()" class="text-sm font-medium text-teal-600 hover:text-teal-700"><i class="fa-solid fa-rotate mr-1"></i>Refresh</button>
+              </div>
+              <div id="recent-activity" class="divide-y divide-slate-100 min-h-[120px]"></div>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-soft p-6">
+              <h3 class="font-bold text-slate-900 mb-4">By category</h3>
+              <div id="category-breakdown" class="space-y-3 min-h-[120px]"></div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-soft p-6">
+              <h3 class="font-bold text-slate-900 mb-4">Monthly trends</h3>
+              <div id="monthly-trends" class="space-y-4 min-h-[100px]"></div>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-soft p-6">
+              <h3 class="font-bold text-slate-900 mb-4">Weekly trends</h3>
+              <div id="weekly-trends" class="space-y-4 min-h-[100px]"></div>
+            </div>
+          </div>
+
+          <div id="viewer-hint" class="hidden rounded-2xl border border-amber-200 bg-amber-50/80 p-4 text-sm text-amber-900">
+            <strong>Viewer role:</strong> You can see this overview. Ask an admin for Analyst access to browse transaction lines.
+          </div>
+        </section>
+
+        <!-- Records -->
+        <section id="view-records" class="view-panel hidden space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900 lg:hidden">Transactions</h2>
+              <p class="text-sm text-slate-500">Filter, search, and manage entries</p>
+            </div>
+            <button type="button" onclick="showAddRecordModal()" id="add-btn" class="hidden self-start rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold px-5 py-2.5 shadow-lg shadow-teal-600/20">
+              <i class="fa-solid fa-plus mr-2"></i>New record
+            </button>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-soft p-4 sm:p-6">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-6 gap-3">
+              <select id="filter-type" class="rounded-xl border border-slate-200 px-3 py-2.5 text-sm bg-white">
+                <option value="">All types</option>
+                <option value="income">Income</option>
+                <option value="expense">Expense</option>
+              </select>
+              <input id="filter-category" type="text" placeholder="Category" class="rounded-xl border border-slate-200 px-3 py-2.5 text-sm bg-white">
+              <input id="filter-search" type="text" placeholder="Search notes…" class="rounded-xl border border-slate-200 px-3 py-2.5 text-sm bg-white">
+              <input id="filter-start" type="date" class="rounded-xl border border-slate-200 px-3 py-2.5 text-sm bg-white">
+              <input id="filter-end" type="date" class="rounded-xl border border-slate-200 px-3 py-2.5 text-sm bg-white">
+              <div class="flex gap-2 xl:col-span-1">
+                <button type="button" onclick="recordsPage=1;loadRecords()" class="flex-1 rounded-xl bg-slate-900 text-white text-sm font-semibold py-2.5">Apply</button>
+                <button type="button" onclick="clearRecordFilters()" class="rounded-xl border border-slate-200 px-3 text-slate-600 text-sm">Clear</button>
+              </div>
+            </div>
+            <div class="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm text-slate-500">
+              <span id="records-meta"></span>
+              <div class="flex gap-2">
+                <button type="button" onclick="prevRecordsPage()" id="btn-prev-records" class="rounded-lg border border-slate-200 px-3 py-1.5 hover:bg-slate-50 disabled:opacity-40" disabled>Previous</button>
+                <button type="button" onclick="nextRecordsPage()" id="btn-next-records" class="rounded-lg border border-slate-200 px-3 py-1.5 hover:bg-slate-50 disabled:opacity-40" disabled>Next</button>
+              </div>
+            </div>
+            <div class="mt-4 overflow-x-auto rounded-xl border border-slate-100">
+              <table class="w-full text-sm">
+                <thead>
+                  <tr class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+                    <th class="px-4 py-3">Date</th>
+                    <th class="px-4 py-3">Description</th>
+                    <th class="px-4 py-3">Category</th>
+                    <th class="px-4 py-3 text-right">Amount</th>
+                    <th class="px-4 py-3 w-28 text-center">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="records-table" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Users (admin) -->
+        <section id="view-users" class="view-panel hidden space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900 lg:hidden">Team</h2>
+              <p class="text-sm text-slate-500">Manage roles and account status</p>
+            </div>
+            <button type="button" onclick="openUserCreateModal()" class="rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold px-5 py-2.5 shadow-lg shadow-teal-600/20">
+              <i class="fa-solid fa-user-plus mr-2"></i>Add user
+            </button>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-soft p-4 sm:p-6">
+            <div class="flex flex-wrap gap-3 mb-4">
+              <input id="user-search" type="text" placeholder="Search name or email" class="rounded-xl border border-slate-200 px-3 py-2 text-sm flex-1 min-w-[200px]">
+              <select id="user-filter-role" class="rounded-xl border border-slate-200 px-3 py-2 text-sm">
+                <option value="">All roles</option>
+                <option value="admin">Admin</option>
+                <option value="analyst">Analyst</option>
+                <option value="viewer">Viewer</option>
+              </select>
+              <select id="user-filter-status" class="rounded-xl border border-slate-200 px-3 py-2 text-sm">
+                <option value="">All status</option>
+                <option value="active">Active</option>
+                <option value="inactive">Inactive</option>
+              </select>
+              <button type="button" onclick="usersPage=1;loadUsers()" class="rounded-xl bg-slate-900 text-white text-sm font-semibold px-4 py-2">Load</button>
+            </div>
+            <div class="overflow-x-auto rounded-xl border border-slate-100">
+              <table class="w-full text-sm">
+                <thead>
+                  <tr class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+                    <th class="px-4 py-3">User</th>
+                    <th class="px-4 py-3">Role</th>
+                    <th class="px-4 py-3">Status</th>
+                    <th class="px-4 py-3 text-right">Save</th>
+                  </tr>
+                </thead>
+                <tbody id="users-table" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+            <div class="mt-3 flex justify-between text-sm text-slate-500">
+              <span id="users-meta"></span>
+              <div class="flex gap-2">
+                <button type="button" onclick="prevUsersPage()" id="btn-prev-users" class="rounded-lg border border-slate-200 px-3 py-1 disabled:opacity-40" disabled>Prev</button>
+                <button type="button" onclick="nextUsersPage()" id="btn-next-users" class="rounded-lg border border-slate-200 px-3 py-1 disabled:opacity-40" disabled>Next</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Record modal -->
+  <div id="record-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
+      <div class="p-6 border-b border-slate-100 flex items-center justify-between">
+        <h3 id="modal-title" class="text-lg font-bold text-slate-900">New record</h3>
+        <button type="button" onclick="hideModal()" class="p-2 rounded-lg text-slate-400 hover:bg-slate-100"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 mb-2">Type</label>
+          <div class="grid grid-cols-2 gap-3">
+            <button type="button" onclick="selectType('income')" id="type-income" class="py-3 rounded-xl border-2 border-teal-500 bg-teal-50 text-teal-800 font-semibold text-sm">Income</button>
+            <button type="button" onclick="selectType('expense')" id="type-expense" class="py-3 rounded-xl border border-slate-200 text-slate-600 font-semibold text-sm hover:border-rose-300">Expense</button>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 mb-1.5">Amount</label>
+          <input id="modal-amount" type="number" step="0.01" min="0" class="w-full rounded-xl border border-slate-200 px-4 py-3 text-slate-900">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 mb-1.5">Category</label>
+          <input id="modal-category" type="text" class="w-full rounded-xl border border-slate-200 px-4 py-3 text-slate-900" placeholder="Salary, Rent…">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 mb-1.5">Date</label>
+          <input id="modal-date" type="date" class="w-full rounded-xl border border-slate-200 px-4 py-3 text-slate-900">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 mb-1.5">Description</label>
+          <textarea id="modal-description" rows="2" class="w-full rounded-xl border border-slate-200 px-4 py-3 text-slate-900 resize-none" placeholder="Optional"></textarea>
+        </div>
+      </div>
+      <div class="p-6 border-t border-slate-100 flex gap-3">
+        <button type="button" onclick="hideModal()" class="flex-1 rounded-xl border border-slate-200 py-3 font-semibold text-slate-700 hover:bg-slate-50">Cancel</button>
+        <button type="button" onclick="saveRecord()" class="flex-1 rounded-xl bg-teal-600 hover:bg-teal-700 text-white py-3 font-semibold">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- User create modal -->
+  <div id="user-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-md">
+      <div class="p-6 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="text-lg font-bold text-slate-900">Add team member</h3>
+        <button type="button" onclick="closeUserCreateModal()" class="p-2 rounded-lg text-slate-400 hover:bg-slate-100"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="p-6 space-y-4">
+        <input id="new-user-name" type="text" placeholder="Full name" class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm">
+        <input id="new-user-email" type="email" placeholder="Email" class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm">
+        <input id="new-user-password" type="password" placeholder="Password (min 6)" class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm">
+        <select id="new-user-role" class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm">
+          <option value="viewer">Viewer</option>
+          <option value="analyst">Analyst</option>
+          <option value="admin">Admin</option>
+        </select>
+        <select id="new-user-status" class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm">
+          <option value="active">Active</option>
+          <option value="inactive">Inactive</option>
+        </select>
+      </div>
+      <div class="p-6 border-t border-slate-100 flex gap-3">
+        <button type="button" onclick="closeUserCreateModal()" class="flex-1 rounded-xl border border-slate-200 py-3 font-semibold text-slate-700">Cancel</button>
+        <button type="button" onclick="submitNewUser()" class="flex-1 rounded-xl bg-teal-600 text-white py-3 font-semibold hover:bg-teal-700">Create</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = window.API_BASE || 'http://localhost:3000/api';
+    const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+    let token = localStorage.getItem('token');
+    let currentUser = null;
+    let currentRecordId = null;
+    let selectedType = 'income';
+    let recordsPage = 1;
+    const recordsLimit = 15;
+    let recordsTotalPages = 1;
+    let usersPage = 1;
+    const usersLimit = 15;
+    let usersTotalPages = 1;
+
+    function decodeJwtPayload(jwtToken) {
+      try {
+        const part = jwtToken.split('.')[1];
+        if (!part) return null;
+        const json = atob(part.replace(/-/g, '+').replace(/_/g, '/'));
+        return JSON.parse(json);
+      } catch (e) { return null; }
+    }
+
+    function showToast(msg, type = 'success') {
+      const el = document.createElement('div');
+      el.className = 'fixed bottom-6 right-6 z-[100] max-w-sm px-5 py-4 rounded-xl text-sm font-medium shadow-2xl border ' +
+        (type === 'success'
+          ? 'bg-white border-emerald-200 text-emerald-900'
+          : 'bg-white border-rose-200 text-rose-900');
+      el.innerHTML = '<i class="fa-solid ' + (type === 'success' ? 'fa-circle-check text-emerald-500' : 'fa-circle-exclamation text-rose-500') + ' mr-2"></i>' + escapeHtml(msg);
+      document.body.appendChild(el);
+      setTimeout(() => { el.remove(); }, 4200);
+    }
+
+    function escapeHtml(s) {
+      const d = document.createElement('div');
+      d.textContent = s;
+      return d.innerHTML;
+    }
+
+    async function parseJsonResponse(res) {
+      const text = await res.text();
+      if (!text) return {};
+      try { return JSON.parse(text); } catch { return { message: text || 'Invalid response' }; }
+    }
+
+    async function apiRequest(endpoint, method = 'GET', body = null) {
+      const headers = { 'Content-Type': 'application/json' };
+      if (token) headers['Authorization'] = 'Bearer ' + token;
+      const res = await fetch(API_BASE + endpoint, {
+        method,
+        headers,
+        body: body != null ? JSON.stringify(body) : null
+      });
+      const data = await parseJsonResponse(res);
+      if (!res.ok) throw new Error(data.message || ('HTTP ' + res.status));
+      return data;
+    }
+
+    function setAuthTab(mode) {
+      const loginTab = document.getElementById('tab-login');
+      const regTab = document.getElementById('tab-register');
+      const loginFields = document.getElementById('auth-login-fields');
+      const regFields = document.getElementById('auth-register-fields');
+      if (mode === 'login') {
+        loginTab.className = 'flex-1 py-2.5 text-sm font-semibold rounded-lg transition-all nav-active';
+        regTab.className = 'flex-1 py-2.5 text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition-all';
+        loginFields.classList.remove('hidden');
+        regFields.classList.add('hidden');
+      } else {
+        regTab.className = 'flex-1 py-2.5 text-sm font-semibold rounded-lg transition-all nav-active';
+        loginTab.className = 'flex-1 py-2.5 text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition-all';
+        regFields.classList.remove('hidden');
+        loginFields.classList.add('hidden');
+      }
+    }
+
+    async function login() {
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const btn = document.getElementById('login-btn');
+      const btnText = document.getElementById('login-btn-text');
+      btn.disabled = true;
+      btnText.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
+
+      try {
+        const res = await fetch(API_BASE + '/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+        const data = await parseJsonResponse(res);
+        if (!res.ok) throw new Error(data.message || 'Login failed');
+
+        token = data.token;
+        currentUser = data.user;
+        localStorage.setItem('token', token);
+
+        document.getElementById('auth-section').classList.add('hidden');
+        document.getElementById('main-app').classList.remove('hidden');
+
+        applyRoleUI();
+        await loadDashboard();
+        if (canSeeRecords()) { recordsPage = 1; await loadRecords(); }
+        if (currentUser.role === 'admin') { usersPage = 1; await loadUsers(); }
+        showToast('Signed in successfully');
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btnText.textContent = 'Sign in';
+      }
+    }
+
+    async function register() {
+      const name = document.getElementById('name').value.trim();
+      const email = document.getElementById('reg-email').value.trim();
+      const password = document.getElementById('reg-password').value;
+      const role = document.getElementById('register-role').value;
+
+      try {
+        const res = await fetch(API_BASE + '/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, email, password, role })
+        });
+        const data = await parseJsonResponse(res);
+        if (!res.ok) throw new Error(data.message || 'Registration failed');
+        showToast('Account created. Sign in with your email.');
+        setAuthTab('login');
+        document.getElementById('email').value = email;
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem('token');
+      location.reload();
+    }
+
+    function canSeeRecords() {
+      return currentUser && (currentUser.role === 'analyst' || currentUser.role === 'admin');
+    }
+
+    function applyRoleUI() {
+      document.getElementById('user-name').textContent = currentUser.name || currentUser.email;
+      document.getElementById('user-role').textContent = currentUser.role;
+      document.getElementById('user-info').classList.remove('hidden');
+      const initial = (currentUser.name || currentUser.email || '?').charAt(0).toUpperCase();
+      document.getElementById('user-avatar').textContent = initial;
+
+      const showRec = canSeeRecords();
+      document.getElementById('nav-records').classList.toggle('hidden', !showRec);
+      document.getElementById('mnav-records').classList.toggle('hidden', !showRec);
+      document.getElementById('viewer-hint').classList.toggle('hidden', currentUser.role !== 'viewer');
+
+      const admin = currentUser.role === 'admin';
+      document.getElementById('nav-users').classList.toggle('hidden', !admin);
+      document.getElementById('mnav-users').classList.toggle('hidden', !admin);
+      document.getElementById('add-btn').classList.toggle('hidden', !admin);
+
+      goView('overview');
+    }
+
+    function toggleMobileNav() {
+      document.getElementById('mobile-nav').classList.toggle('hidden');
+    }
+
+    function goView(name) {
+      document.querySelectorAll('.view-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('view-' + name).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-item').forEach(b => {
+        b.classList.remove('nav-active', 'border-teal-200');
+        if (b.dataset.view === name) b.classList.add('nav-active');
+      });
+
+      const titles = { overview: ['Overview', 'Financial summary and insights'], records: ['Transactions', 'Filter and review entries'], users: ['Team', 'Roles and access'] };
+      const t = document.getElementById('page-title');
+      const st = document.getElementById('page-subtitle');
+      if (t && st && titles[name]) {
+        t.textContent = titles[name][0];
+        st.textContent = titles[name][1];
+      }
+
+      if (name === 'records' && canSeeRecords()) loadRecords();
+      if (name === 'users' && currentUser.role === 'admin') loadUsers();
+    }
+
+    async function loadDashboard() {
+      try {
+        const data = await apiRequest('/dashboard/summary');
+        const s = data.summary;
+
+        document.getElementById('total-income').textContent = '$' + Number(s.totalIncome || 0).toLocaleString(undefined, { maximumFractionDigits: 2 });
+        document.getElementById('total-expenses').textContent = '$' + Number(s.totalExpenses || 0).toLocaleString(undefined, { maximumFractionDigits: 2 });
+        const net = Number(s.netBalance || 0);
+        const netEl = document.getElementById('net-balance');
+        netEl.textContent = '$' + net.toLocaleString(undefined, { maximumFractionDigits: 2 });
+        netEl.className = 'text-3xl font-bold mt-2 tabular-nums ' + (net >= 0 ? 'text-emerald-600' : 'text-rose-600');
+        document.getElementById('record-count').textContent = String(s.recordCount ?? 0);
+
+        const ra = document.getElementById('recent-activity');
+        if (s.recentActivity && s.recentActivity.length) {
+          ra.innerHTML = s.recentActivity.map(r => `
+            <div class="flex justify-between items-center py-4 first:pt-0">
+              <div>
+                <p class="font-medium text-slate-900">${escapeHtml(r.description || r.category || '—')}</p>
+                <p class="text-xs text-slate-500 mt-0.5">${new Date(r.date).toLocaleDateString()}</p>
+              </div>
+              <p class="font-semibold tabular-nums ${r.type === 'income' ? 'text-emerald-600' : 'text-rose-600'}">
+                ${r.type === 'income' ? '+' : '-'}$${Number(r.amount).toLocaleString()}
+              </p>
+            </div>`).join('');
+        } else {
+          ra.innerHTML = '<p class="text-slate-400 text-sm py-8 text-center">No activity yet</p>';
+        }
+
+        const cb = document.getElementById('category-breakdown');
+        if (s.categoryTotals && s.categoryTotals.length) {
+          const max = Math.max(...s.categoryTotals.map(c => c.total), 1);
+          cb.innerHTML = s.categoryTotals.map(c => {
+            const pct = Math.round((c.total / max) * 100);
+            return `<div>
+              <div class="flex justify-between text-sm mb-1"><span class="text-slate-700">${escapeHtml(c._id)}</span><span class="font-semibold text-slate-900 tabular-nums">$${Number(c.total).toLocaleString()}</span></div>
+              <div class="h-2 rounded-full bg-slate-100 overflow-hidden"><div class="h-full rounded-full bg-gradient-to-r from-teal-400 to-cyan-500 bar-fill" style="width:${pct}%"></div></div>
+            </div>`;
+          }).join('');
+        } else {
+          cb.innerHTML = '<p class="text-slate-400 text-sm py-4 text-center">No categories yet</p>';
+        }
+
+        renderTrendGroups('monthly-trends', s.monthlyTrends || [], 'month');
+        renderTrendGroups('weekly-trends', s.weeklyTrends || [], 'week');
+      } catch (err) {
+        showToast('Dashboard: ' + err.message, 'error');
+      }
+    }
+
+    function renderTrendGroups(containerId, rows, kind) {
+      const el = document.getElementById(containerId);
+      if (!rows.length) {
+        el.innerHTML = '<p class="text-slate-400 text-sm">No trend data yet</p>';
+        return;
+      }
+      const map = {};
+      rows.forEach(r => {
+        const id = r._id;
+        const key = kind === 'month' ? `${id.year}-${id.month}` : `${id.year}-W${id.week}`;
+        if (!map[key]) map[key] = { label: trendLabel(id, kind), income: 0, expense: 0 };
+        if (id.type === 'income') map[key].income = r.total;
+        if (id.type === 'expense') map[key].expense = r.total;
+      });
+      const keys = Object.keys(map).sort().reverse().slice(0, 6);
+      el.innerHTML = keys.map(k => {
+        const m = map[k];
+        const max = Math.max(m.income + m.expense, 1);
+        const wi = Math.round((m.income / max) * 100);
+        const we = Math.round((m.expense / max) * 100);
+        return `<div class="border border-slate-100 rounded-xl p-3 bg-slate-50/50">
+          <p class="text-xs font-semibold text-slate-600 mb-2">${escapeHtml(m.label)}</p>
+          <div class="flex h-2 rounded-full overflow-hidden bg-slate-200">
+            <div class="bg-emerald-500 bar-fill" style="width:${wi}%"></div>
+            <div class="bg-rose-400 bar-fill" style="width:${we}%"></div>
+          </div>
+          <div class="flex justify-between text-xs mt-2 text-slate-500">
+            <span>In +$${Number(m.income).toLocaleString()}</span>
+            <span>Ex −$${Number(m.expense).toLocaleString()}</span>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    function trendLabel(id, kind) {
+      if (kind === 'month') return MONTHS[(id.month || 1) - 1] + ' ' + id.year;
+      return 'Week ' + id.week + ', ' + id.year;
+    }
+
+    function buildRecordsQuery() {
+      const type = document.getElementById('filter-type').value;
+      const category = document.getElementById('filter-category').value.trim();
+      const search = document.getElementById('filter-search').value.trim();
+      const start = document.getElementById('filter-start').value;
+      const end = document.getElementById('filter-end').value;
+      let q = `?page=${recordsPage}&limit=${recordsLimit}`;
+      if (type) q += '&type=' + encodeURIComponent(type);
+      if (category) q += '&category=' + encodeURIComponent(category);
+      if (search) q += '&search=' + encodeURIComponent(search);
+      if (start) q += '&startDate=' + encodeURIComponent(start);
+      if (end) q += '&endDate=' + encodeURIComponent(end);
+      return q;
+    }
+
+    function clearRecordFilters() {
+      document.getElementById('filter-type').value = '';
+      document.getElementById('filter-category').value = '';
+      document.getElementById('filter-search').value = '';
+      document.getElementById('filter-start').value = '';
+      document.getElementById('filter-end').value = '';
+      recordsPage = 1;
+      loadRecords();
+    }
+
+    async function loadRecords() {
+      if (!canSeeRecords()) return;
+      try {
+        const data = await apiRequest('/records' + buildRecordsQuery());
+        const tbody = document.getElementById('records-table');
+        tbody.innerHTML = '';
+        const p = data.pagination || {};
+        recordsTotalPages = p.totalPages || 1;
+        document.getElementById('records-meta').textContent =
+          `Page ${p.page || recordsPage} of ${recordsTotalPages} · ${p.total ?? 0} records`;
+
+        document.getElementById('btn-prev-records').disabled = (p.page || 1) <= 1;
+        document.getElementById('btn-next-records').disabled = (p.page || 1) >= recordsTotalPages;
+
+        if (!data.records || !data.records.length) {
+          tbody.innerHTML = '<tr><td colspan="5" class="px-4 py-12 text-center text-slate-400">No records match your filters</td></tr>';
+          return;
+        }
+
+        const isAdmin = currentUser.role === 'admin';
+        data.records.forEach(r => {
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-slate-50/80';
+          tr.innerHTML = `
+            <td class="px-4 py-3 text-slate-600 whitespace-nowrap">${new Date(r.date).toLocaleDateString()}</td>
+            <td class="px-4 py-3 text-slate-800 max-w-xs truncate">${escapeHtml(r.description || '—')}</td>
+            <td class="px-4 py-3"><span class="inline-flex px-2 py-0.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-medium">${escapeHtml(r.category)}</span></td>
+            <td class="px-4 py-3 text-right font-semibold tabular-nums ${r.type === 'income' ? 'text-emerald-600' : 'text-rose-600'}">${r.type === 'income' ? '+' : '-'}$${Number(r.amount).toLocaleString()}</td>
+            <td class="px-4 py-3 text-center">
+              ${isAdmin ? `
+                <button type="button" class="text-teal-600 hover:text-teal-800 mr-2" title="Edit" onclick="editRecord('${r._id}')"><i class="fa-solid fa-pen"></i></button>
+                <button type="button" class="text-rose-500 hover:text-rose-700" title="Delete" onclick="deleteRecord('${r._id}')"><i class="fa-solid fa-trash"></i></button>
+              ` : '<span class="text-slate-400 text-xs">View</span>'}
+            </td>`;
+          tbody.appendChild(tr);
+        });
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    function prevRecordsPage() {
+      if (recordsPage > 1) { recordsPage--; loadRecords(); }
+    }
+    function nextRecordsPage() {
+      if (recordsPage < recordsTotalPages) { recordsPage++; loadRecords(); }
+    }
+
+    function showAddRecordModal() {
+      if (currentUser.role !== 'admin') return;
+      currentRecordId = null;
+      document.getElementById('modal-title').textContent = 'New record';
+      document.getElementById('modal-amount').value = '';
+      document.getElementById('modal-category').value = '';
+      document.getElementById('modal-date').value = new Date().toISOString().split('T')[0];
+      document.getElementById('modal-description').value = '';
+      selectType('income');
+      document.getElementById('record-modal').classList.remove('hidden');
+    }
+
+    function editRecord(id) {
+      const row = [...document.querySelectorAll('#records-table tr')].find(tr => tr.innerHTML.includes(id));
+      // Fetch from current list in memory is fragile; load single not available — re-fetch page
+      apiRequest('/records' + buildRecordsQuery()).then(data => {
+        const r = data.records.find(x => x._id === id);
+        if (!r) { showToast('Record not found', 'error'); return; }
+        currentRecordId = id;
+        document.getElementById('modal-title').textContent = 'Edit record';
+        document.getElementById('modal-amount').value = r.amount;
+        document.getElementById('modal-category').value = r.category;
+        document.getElementById('modal-date').value = new Date(r.date).toISOString().split('T')[0];
+        document.getElementById('modal-description').value = r.description || '';
+        selectType(r.type);
+        document.getElementById('record-modal').classList.remove('hidden');
+      }).catch(e => showToast(e.message, 'error'));
+    }
+
+    function hideModal() {
+      document.getElementById('record-modal').classList.add('hidden');
+    }
+
+    function selectType(type) {
+      selectedType = type;
+      const inc = document.getElementById('type-income');
+      const exp = document.getElementById('type-expense');
+      if (type === 'income') {
+        inc.className = 'py-3 rounded-xl border-2 border-teal-500 bg-teal-50 text-teal-800 font-semibold text-sm';
+        exp.className = 'py-3 rounded-xl border border-slate-200 text-slate-600 font-semibold text-sm hover:border-rose-300';
+      } else {
+        exp.className = 'py-3 rounded-xl border-2 border-rose-400 bg-rose-50 text-rose-800 font-semibold text-sm';
+        inc.className = 'py-3 rounded-xl border border-slate-200 text-slate-600 font-semibold text-sm hover:border-teal-300';
+      }
+    }
+
+    async function saveRecord() {
+      const amount = parseFloat(document.getElementById('modal-amount').value);
+      const category = document.getElementById('modal-category').value.trim();
+      const date = document.getElementById('modal-date').value;
+      const description = document.getElementById('modal-description').value.trim();
+      if (!amount || !category || !date) {
+        showToast('Amount, category, and date are required', 'error');
+        return;
+      }
+      const payload = { amount, type: selectedType, category, date, description };
+      try {
+        if (currentRecordId) {
+          await apiRequest('/records/' + currentRecordId, 'PUT', payload);
+        } else {
+          await apiRequest('/records', 'POST', payload);
+        }
+        hideModal();
+        await loadDashboard();
+        await loadRecords();
+        showToast('Saved');
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    async function deleteRecord(id) {
+      if (!confirm('Delete this record?')) return;
+      try {
+        await apiRequest('/records/' + id, 'DELETE');
+        await loadDashboard();
+        await loadRecords();
+        showToast('Deleted');
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    function openUserCreateModal() {
+      document.getElementById('new-user-name').value = '';
+      document.getElementById('new-user-email').value = '';
+      document.getElementById('new-user-password').value = '';
+      document.getElementById('new-user-role').value = 'viewer';
+      document.getElementById('new-user-status').value = 'active';
+      document.getElementById('user-modal').classList.remove('hidden');
+    }
+    function closeUserCreateModal() {
+      document.getElementById('user-modal').classList.add('hidden');
+    }
+
+    async function submitNewUser() {
+      const name = document.getElementById('new-user-name').value.trim();
+      const email = document.getElementById('new-user-email').value.trim();
+      const password = document.getElementById('new-user-password').value;
+      const role = document.getElementById('new-user-role').value;
+      const status = document.getElementById('new-user-status').value;
+      try {
+        await apiRequest('/users', 'POST', { name, email, password, role, status });
+        closeUserCreateModal();
+        await loadUsers();
+        showToast('User created');
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    function buildUsersQuery() {
+      const search = document.getElementById('user-search').value.trim();
+      const role = document.getElementById('user-filter-role').value;
+      const status = document.getElementById('user-filter-status').value;
+      let q = `?page=${usersPage}&limit=${usersLimit}`;
+      if (search) q += '&search=' + encodeURIComponent(search);
+      if (role) q += '&role=' + encodeURIComponent(role);
+      if (status) q += '&status=' + encodeURIComponent(status);
+      return q;
+    }
+
+    async function loadUsers() {
+      if (currentUser.role !== 'admin') return;
+      try {
+        const data = await apiRequest('/users' + buildUsersQuery());
+        const tbody = document.getElementById('users-table');
+        tbody.innerHTML = '';
+        const p = data.pagination || {};
+        usersTotalPages = p.totalPages || 1;
+        document.getElementById('users-meta').textContent = `Page ${p.page || 1} of ${usersTotalPages}`;
+        document.getElementById('btn-prev-users').disabled = (p.page || 1) <= 1;
+        document.getElementById('btn-next-users').disabled = (p.page || 1) >= usersTotalPages;
+
+        (data.users || []).forEach(u => {
+          const id = u._id || u.id;
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-slate-50/80';
+          tr.innerHTML = `
+            <td class="px-4 py-3">
+              <p class="font-medium text-slate-900">${escapeHtml(u.name || '')}</p>
+              <p class="text-xs text-slate-500">${escapeHtml(u.email || '')}</p>
+            </td>
+            <td class="px-4 py-3">
+              <select data-field="role" data-id="${id}" class="user-edit rounded-lg border border-slate-200 text-sm py-1.5 px-2 bg-white">
+                <option value="viewer" ${u.role === 'viewer' ? 'selected' : ''}>Viewer</option>
+                <option value="analyst" ${u.role === 'analyst' ? 'selected' : ''}>Analyst</option>
+                <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>Admin</option>
+              </select>
+            </td>
+            <td class="px-4 py-3">
+              <select data-field="status" data-id="${id}" class="user-edit rounded-lg border border-slate-200 text-sm py-1.5 px-2 bg-white">
+                <option value="active" ${u.status === 'active' ? 'selected' : ''}>Active</option>
+                <option value="inactive" ${u.status === 'inactive' ? 'selected' : ''}>Inactive</option>
+              </select>
+            </td>
+            <td class="px-4 py-3 text-right">
+              <button type="button" onclick="saveUserRow('${id}')" class="rounded-lg bg-slate-900 text-white text-xs font-semibold px-3 py-2 hover:bg-slate-800">Save</button>
+            </td>`;
+          tbody.appendChild(tr);
+        });
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    async function saveUserRow(userId) {
+      const row = [...document.querySelectorAll('#users-table tr')].find(tr => tr.querySelector('[data-id="' + userId + '"]'));
+      if (!row) return;
+      const role = row.querySelector('select[data-field="role"]').value;
+      const status = row.querySelector('select[data-field="status"]').value;
+      try {
+        await apiRequest('/users/' + userId, 'PUT', { role, status });
+        showToast('User updated');
+        await loadUsers();
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    function prevUsersPage() {
+      if (usersPage > 1) { usersPage--; loadUsers(); }
+    }
+    function nextUsersPage() {
+      if (usersPage < usersTotalPages) { usersPage++; loadUsers(); }
+    }
+
+    window.onload = () => {
+      if (!token) return;
+      const payload = decodeJwtPayload(token);
+      if (!payload || !payload.role) {
+        localStorage.removeItem('token');
+        token = null;
+        return;
+      }
+      currentUser = {
+        id: payload.id,
+        email: payload.email || '',
+        name: payload.name || (payload.email ? payload.email.split('@')[0] : 'User'),
+        role: payload.role
+      };
+      document.getElementById('auth-section').classList.add('hidden');
+      document.getElementById('main-app').classList.remove('hidden');
+      applyRoleUI();
+      loadDashboard();
+      if (canSeeRecords()) loadRecords();
+      if (currentUser.role === 'admin') loadUsers();
+    };
+  </script>
+</body>
+</html>
